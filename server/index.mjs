@@ -59,17 +59,20 @@ function processRequest(state, login, admin, command, fields) {
   return 'Очередь изменилась. Обновите страницу'
 }
 
-const headers = {
-  'Access-Control-Allow-Origin': 'https://koko278.github.io',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-  'Cache-Control': 'no-store'
-}
-function reply(data, status=200) {
-  return Response.json(data, {status, headers})
-}
+const allowedOrigins = new Set(['https://koko278.github.io', 'https://niumui.ru', 'https://www.niumui.ru'])
 export default {
   async fetch(request, env) {
+    const origin = request.headers.get('Origin')
+    const headers = {
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Cache-Control': 'no-store',
+      'Vary': 'Origin'
+    }
+    if (allowedOrigins.has(origin)) headers['Access-Control-Allow-Origin'] = origin
+    function reply(data, status=200) {
+      return Response.json(data, {status, headers})
+    }
     if (request.method === 'OPTIONS') return new Response(null,{headers})
     if (request.method !== 'POST') return reply({error:'POST required'},405)
     if (!request.headers.get('content-type')?.startsWith('application/json') || Number(request.headers.get('content-length')) > 4096)

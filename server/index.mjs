@@ -1,12 +1,11 @@
 function processRequest(state, login, admin, command, fields) {
-  const {line, done} = state
+  const {line} = state
 
   const [action, id, next] = command.split(' ')
 
   const index = line.findIndex(item => item.id === Number(id))
   const item = line[index]
 
-  const mine = item && item.login === login
 
   const [name, works] = fields
   if (action === 'join' || action === 'edit') {
@@ -18,7 +17,9 @@ function processRequest(state, login, admin, command, fields) {
       line.push({id:++state.cursor, login, name, works})
       return 'Вы в очереди'
     }
-    if (!mine) return 'Можно изменить только свою запись'
+    if (!item) return 'Записи уже нет в очереди'
+    if (item.name !== fields[2] || item.works !== fields[3])
+      return 'Запись уже изменили. Откройте её заново и проверьте данные.'
     Object.assign(item, {name, works})
     return 'Запись изменена'
   }
@@ -26,7 +27,7 @@ function processRequest(state, login, admin, command, fields) {
     state.paused = action === 'pause'
     return 'Статус записи обновлён'
   }
-  if (!item || !(admin || mine)) return 'Запись недоступна'
+  if (!item) return 'Запись недоступна'
   if (action === 'leave') {
     line.splice(index, 1)
     return 'Запись удалена'
@@ -34,10 +35,6 @@ function processRequest(state, login, admin, command, fields) {
   if (item.active) {
     if (action === 'finish') {
       line.shift()
-      const {id, name, works} = item
-      done.unshift({id, name, works})
-      done.splice(100)
-      state.total = (state.total || 0) + 1
       return 'Сдача завершена'
     }
     if (action === 'return') {
@@ -99,7 +96,7 @@ export default {
         if (!result.meta.changes) continue
       }
       const line = state.line.map(({login,...row}) => ({...row,mine:login===key}))
-      return reply({...state,line,admin,message,version:version+Number(command!=='read')})
+      return reply({line,paused:state.paused,admin,message,version:version+Number(command!=='read')})
     }
     return reply({error:'Очередь обновляется. Повторите действие.'},409)
   }

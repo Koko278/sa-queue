@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Системный анализ · Очередь</title>
-<link rel="stylesheet" href="style.css?v=cloud1">
+<link rel="stylesheet" href="style.css?v=mobile4">
 <header><nav><strong><i>≋</i> Системный анализ</strong></nav></header>
 <main>
 <section class="hero">
@@ -11,26 +11,31 @@
 <h1>Очередь на сдачу</h1>
 <p>Сейчас сдаёт</p>
 <b id="current">—</b>
-<aside aria-hidden="true"><div class="ticket">СИСТЕМНЫЙ АНАЛИЗ<strong id="ticket">№ —</strong><div></div></div></aside>
+<aside aria-hidden="true"><div class="ticket">СИСТЕМНЫЙ АНАЛИЗ<strong id="ticket">—</strong><div></div></div></aside>
 </section>
 <div id="notice" role="status"></div>
 <div class="grid">
 <section>
-<div class="tabs"><button class="selected" id="waiting">Ожидают</button><button id="finished">Завершили</button></div>
+<h2 id="waiting">В очереди</h2>
 <div id="list"></div>
 <small id="sync"></small>
 </section>
 <section class="card">
+<div id="personal" hidden>
+<h2>Ваша запись</h2>
+<p id="position"></p>
+<button type="button" class="danger" id="leave">Сняться с очереди</button>
+</div>
 <form id="signup">
 <h2>Встать в очередь</h2>
 <label>Имя или псевдоним<input name="student" required maxlength="50" placeholder="Например, Саша К."></label>
-<label>Какие работы сдаёте?<textarea name="works" required maxlength="200" rows="3" placeholder="Лабораторные № 2, 3 и доработка № 1"></textarea></label>
+<label>Какие работы сдаёте?<textarea name="works" required maxlength="200" rows="3" placeholder="Лабораторные 2, 3 и доработка 1"></textarea></label>
 <button class="primary" id="join">Встать в очередь</button>
-<p>Имя и работы видны всем. Управлять записью можно из этого браузера.</p>
+<p>Очередь работает на доверии. Найдите свою карточку, чтобы изменить работы, пропустить следующего или сняться.</p>
 </form>
 </section>
 </div>
 </main>
-<script src="app.js?v=split2"></script>
+<script src="app.js?v=mobile4"></script>
 </html>
 

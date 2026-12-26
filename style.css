@@ -2,7 +2,7 @@
 body{margin:0;background:#f5f6fb;color:#202239;font:16px/1.45 "Segoe UI",Arial,sans-serif}
 header{background:white;border-bottom:1px solid #e6e7ef}
 nav,main{width:min(1100px,92%);margin:auto}
-nav,nav strong,.tabs,.buttons,article{display:flex;align-items:center;gap:12px}
+nav,nav strong,.buttons,article{display:flex;align-items:center;gap:12px}
 nav{height:76px;justify-content:space-between}
 nav strong{font-size:19px;letter-spacing:-.6px}
 i{background:#6046ea;color:white;font: bold 32px/38px Arial;width:38px;text-align:center;border-radius:12px}
@@ -33,9 +33,6 @@ input,textarea{display:block;width:100%;margin-top:7px;resize:vertical;font-weig
 #join{width:100%;font-size:16px;padding:14px}
 p,small{font-size:14px;color:#686b82;overflow-wrap:anywhere}
 .card p{font-size:13px;margin-bottom:0}
-.tabs{margin-bottom:20px;border-bottom:1px solid #dfe1ea}
-.tabs button{background:none;border:none;color:#696d83;border-radius:0;font-size:16px;padding:14px 8px}
-.tabs .selected{color:#573ee3;box-shadow:inset 0 -3px #6046ea}
 .empty{text-align:center;padding:56px 10px;margin-bottom:15px}
 .empty p{margin-bottom:0}
 article{align-items:flex-start;margin-bottom:12px;gap:18px;overflow-wrap:anywhere}
@@ -56,7 +53,6 @@ aside{display:none}
 nav strong{font-size:15px;gap:6px}
 nav button{padding:8px}
 nav{height:64px}
-.tabs button{font-size:14px}
 }
 
 [hidden]{display:none!important}
@@ -64,3 +60,38 @@ nav{height:64px}
 #logout{margin:12px 0}
 #notice:not(:empty){overflow-wrap:anywhere}
 button:disabled{cursor:default;opacity:.65}
+#waiting{font-size:19px;margin:0 0 16px}
+#personal h2{margin-bottom:8px}
+#personal p{font-size:16px;margin:0 0 16px}
+#leave{width:100%;border-color:#f0c2ca}
+.grid>section,article,.buttons button{min-width:0}
+.buttons button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:800px){
+  .grid{grid-template-columns:minmax(0,1fr);gap:18px;padding-bottom:30px}
+  .card{grid-row:1}
+  nav{height:58px}
+  nav strong{font-size:16px}
+  nav a{font-size:14px}
+  .hero{margin:14px 0;padding:16px 18px;border-radius:18px}
+  h1{font-size:clamp(24px,6.6vw,32px);margin:5px 0 12px}
+  #current{font-size:18px}
+  .card,article{padding:16px;border-radius:16px}
+  .card h2{font-size:20px;margin-bottom:10px}
+  label{margin:10px 0}
+  textarea{height:74px}
+  button,.buttons button{min-height:44px;touch-action:manipulation}
+  .buttons button{flex:1 1 145px;font-size:14px}
+  article{gap:12px}
+  article>div{flex:1}
+  article p{margin:5px 0 8px}
+  .num{font-size:14px;padding:6px 8px}
+  #join{padding:10px}
+}
+
+h2,nav strong,#notice{overflow-wrap:anywhere}
+.grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+@media(max-width:800px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .buttons{display:grid;grid-template-columns:minmax(0,1fr)}
+  nav a{flex-shrink:0}
+}

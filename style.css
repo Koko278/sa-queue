@@ -21,7 +21,7 @@ aside{position:absolute;right:9%;top:19%;transform:rotate(12deg)}
 .ticket{background:#e2ff99;color:#272642;padding:20px;text-align:center;font-size:11px;letter-spacing:1px;font-weight:bold;border-radius:16px;box-shadow:12px 12px #36219355}
 .ticket strong{display:block;font-size:42px;letter-spacing:-2px;border-bottom:2px dashed #27264266;margin-bottom:14px}
 .ticket div{height:28px;background:repeating-linear-gradient(90deg,#272642 0 2px,transparent 2px 6px,#272642 6px 10px,transparent 10px 12px)}
-.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:30px;align-items:start;padding-bottom:48px}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:30px;align-items:start;padding-bottom:48px}
 .card,article,.empty{background:white;border:1px solid #e4e5ef;border-radius:20px;padding:26px}
 .card{box-shadow:0 8px 28px #20223908}
 h2{font-size:23px;margin:0 0 20px;letter-spacing:-.7px}
@@ -44,17 +44,6 @@ small{display:block;margin-top:4px}
 .danger{color:#b63649}
 #controls,#cancel{margin-top:16px}
 #notice:not(:empty){padding:16px;background:#e7e3ff;border-radius:14px;margin-bottom:20px}
-@media(max-width:800px){
-.grid{grid-template-columns:1fr;gap:22px}
-aside{display:none}
-#current{width:100%}
-.hero,.card,article{padding:20px}
-.hero{margin:18px 0}
-nav strong{font-size:15px;gap:6px}
-nav button{padding:8px}
-nav{height:64px}
-}
-
 [hidden]{display:none!important}
 #auth button{width:100%;margin-top:14px}
 #logout{margin:12px 0}
@@ -66,7 +55,12 @@ button:disabled{cursor:default;opacity:.65}
 #leave{width:100%;border-color:#f0c2ca}
 .grid>section,article,.buttons button{min-width:0}
 .buttons button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
-@media(max-width:800px){
+h2,nav strong,#notice{overflow-wrap:anywhere}
+@media (max-width: 800px), (pointer: coarse) and (hover: none) and (max-width: 1100px) {
+  aside{display:none}
+  #current{width:100%}
+  nav a{flex-shrink:0}
+  .buttons{display:grid;grid-template-columns:minmax(0,1fr)}
   .grid{grid-template-columns:minmax(0,1fr);gap:18px;padding-bottom:30px}
   .card{grid-row:1}
   nav{height:58px}
@@ -80,7 +74,7 @@ button:disabled{cursor:default;opacity:.65}
   label{margin:10px 0}
   textarea{height:74px}
   button,.buttons button{min-height:44px;touch-action:manipulation}
-  .buttons button{flex:1 1 145px;font-size:14px}
+  .buttons button{font-size:14px}
   article{gap:12px}
   article>div{flex:1}
   article p{margin:5px 0 8px}
@@ -88,10 +82,12 @@ button:disabled{cursor:default;opacity:.65}
   #join{padding:10px}
 }
 
-h2,nav strong,#notice{overflow-wrap:anywhere}
-.grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
-@media(max-width:800px){
-  .grid{grid-template-columns:minmax(0,1fr)}
-  .buttons{display:grid;grid-template-columns:minmax(0,1fr)}
-  nav a{flex-shrink:0}
+@media (pointer: coarse) and (hover: none) and (orientation: landscape) and (max-width: 1100px) {
+  nav,main{max-width:760px}
+  nav{height:48px}
+  .hero{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;padding:12px 16px}
+  h1{grid-area:2/1;margin:0;font-size:23px}
+  .hero p{grid-area:1/2}
+  #current{grid-area:2/2;align-self:center}
+  .buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

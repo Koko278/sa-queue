@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Системный анализ · Управление очередью</title>
+<link rel="stylesheet" href="style.css?v=cloud1">
+<header><nav><strong><i>≋</i> Системный анализ</strong><a href="./">К очереди</a></nav></header>
+<main>
+<section class="hero">
+<div id="status">Подключение…</div>
+<h1>Очередь на сдачу</h1>
+<p>Сейчас сдаёт</p>
+<b id="current">—</b>
+<aside aria-hidden="true"><div class="ticket">СИСТЕМНЫЙ АНАЛИЗ<strong id="ticket">№ —</strong><div></div></div></aside>
+</section>
+<div id="notice" role="status"></div>
+<div class="grid">
+<section>
+<div class="tabs"><button class="selected" id="waiting">Ожидают</button><button id="finished">Завершили</button></div>
+<div id="list"></div>
+<small id="sync"></small>
+</section>
+<section class="card">
+<div id="admin">
+<h2>Управление очередью</h2>
+<p>Войдите, чтобы управлять записями участников.</p>
+<form id="auth">
+<label>Логин<input id="login" required autocomplete="username"></label>
+<label>Пароль<input type="password" id="code" required autocomplete="current-password"></label>
+<button class="primary">Войти</button>
+</form>
+<button id="logout" hidden>Выйти из админки</button><div id="controls"></div>
+</div>
+</section>
+</div>
+</main>
+<script src="app.js?v=split2"></script>
+</html>
+

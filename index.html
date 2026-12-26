@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Системный анализ · Очередь</title>
 <link rel="stylesheet" href="style.css?v=cloud1">
-<header><nav><strong><i>≋</i> Системный анализ</strong><button id="mode">Админка</button></nav></header>
+<header><nav><strong><i>≋</i> Системный анализ</strong></nav></header>
 <main>
 <section class="hero">
 <div id="status">Подключение…</div>
@@ -21,16 +21,6 @@
 <small id="sync"></small>
 </section>
 <section class="card">
-<div id="admin" hidden>
-<h2>Управление очередью</h2>
-<p>Войдите, чтобы управлять записями участников.</p>
-<form id="auth">
-<label>Логин<input id="login" required autocomplete="username"></label>
-<label>Пароль<input type="password" id="code" required autocomplete="current-password"></label>
-<button class="primary">Войти</button>
-</form>
-<button id="logout" hidden>Выйти из админки</button><div id="controls"></div>
-</div>
 <form id="signup">
 <h2>Встать в очередь</h2>
 <label>Имя или псевдоним<input name="student" required maxlength="50" placeholder="Например, Саша К."></label>
@@ -41,6 +31,6 @@
 </section>
 </div>
 </main>
-<script src="app.js?v=cloud1"></script>
+<script src="app.js?v=split2"></script>
 </html>
 

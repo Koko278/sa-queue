@@ -2,7 +2,8 @@ const $ = id => document.getElementById(id)
 const endpoint = 'https://sa-queue-koko278.sa-queue-koko278.workers.dev'
 const key = localStorage.getItem('sa-owner') || crypto.randomUUID()
 localStorage.setItem('sa-owner',key)
-let state = null, historyOpen = false, admin = false, editing = null
+const admin = Boolean($('auth'))
+let state = null, historyOpen = false, editing = null
 let login = '', password = '', busy = false
 async function request(command,fields=[]) {
   if (busy) {
@@ -41,19 +42,20 @@ async function request(command,fields=[]) {
     busy=false
   }
 }
-$('auth').onsubmit = async event => {
-  event.preventDefault()
-  login=$('login').value.trim()
-  password=$('code').value.trim()
-  $('code').value=''
-  if (await request('read')) $('notice').textContent=state.admin?'Доступ администратора открыт':'Введите логин и пароль'
-}
-$('logout').onclick = () => {
-  login=password=''
-  state.admin=false
-  admin=false
-  $('notice').textContent='Вы вышли из админки'
-  render()
+if (admin) {
+  $('auth').onsubmit = async event => {
+    event.preventDefault()
+    login=$('login').value.trim()
+    password=$('code').value.trim()
+    $('code').value=''
+    if (await request('read')) $('notice').textContent=state.admin?'Доступ администратора открыт':'Введите логин и пароль'
+  }
+  $('logout').onclick = () => {
+    login=password=''
+    state.admin=false
+    $('notice').textContent='Вы вышли из админки'
+    render()
+  }
 }
 function add(parent, tag, content, style='') {
   const el = document.createElement(tag)
@@ -78,23 +80,23 @@ function render() {
   $('finished').textContent = 'Завершили  '+(total || 0)
   $('waiting').classList.toggle('selected',!historyOpen)
   $('finished').classList.toggle('selected',historyOpen)
-  $('admin').hidden = !admin
-  $('signup').hidden = admin
-  $('mode').textContent = admin ? '← К записи' : 'Админка'
-  const mine = line.find(row => row.mine)
-  $('join').disabled = !editing && (paused || Boolean(mine))
-  if (!editing) $('join').textContent = mine ? 'Вы в очереди · № '+mine.id : paused ? 'Запись на паузе' : 'Встать в очередь'
-  $('controls').replaceChildren()
-  $('auth').hidden = state.admin
-  $('logout').hidden = !state.admin
-  if (state.admin) action($('controls'),paused?'Открыть запись':'Приостановить запись',paused?'resume':'pause')
+  if (admin) {
+    $('controls').replaceChildren()
+    $('auth').hidden = state.admin
+    $('logout').hidden = !state.admin
+    if (state.admin) action($('controls'),paused?'Открыть запись':'Приостановить запись',paused?'resume':'pause')
+  } else {
+    const mine = line.find(row => row.mine)
+    $('join').disabled = !editing && (paused || Boolean(mine))
+    if (!editing) $('join').textContent = mine ? 'Вы в очереди · № '+mine.id : paused ? 'Запись на паузе' : 'Встать в очередь'
+  }
   const list = $('list')
   list.replaceChildren()
   const rows = historyOpen ? done : line
   if (!rows.length) {
     const empty = add(list,'div','','empty')
     add(empty,'strong',historyOpen?'Завершённых сдач пока нет':'Очередь свободна')
-    if (!historyOpen) add(empty,'p','Запишитесь первым, чтобы начать сдачу.')
+    if (!historyOpen && !admin) add(empty,'p','Запишитесь первым, чтобы начать сдачу.')
   }
   rows.forEach((row,i) => {
     const card = add(list,'article','')
@@ -103,7 +105,7 @@ function render() {
     add(info,'strong',row.name)
     add(info,'small',(row.mine?'Ваша запись · ':'')+'№ '+row.id)
     add(info,'p',row.works)
-    if (historyOpen || !(row.mine || (admin && state.admin))) return
+    if (historyOpen || !(admin ? state.admin : row.mine)) return
     const buttons = add(info,'div','','buttons')
     if (row.active) {
       action(buttons,'Завершить сдачу','finish '+row.id,'primary')
@@ -135,30 +137,30 @@ function render() {
 }
 $('waiting').onclick = () => { historyOpen=false; render() }
 $('finished').onclick = () => { historyOpen=true; render() }
-$('mode').onclick = () => { admin=!admin; historyOpen=false; render() }
-const cancel = add($('signup'),'button','Отменить изменения')
-cancel.id = 'cancel'
-cancel.type = 'button'
-cancel.hidden = true
-cancel.onclick = () => {
-  editing=null
-  $('signup').reset()
-  $('signup').querySelector('h2').textContent='Встать в очередь'
-  $('join').textContent='Встать в очередь'
-  cancel.hidden=true
-  render()
+if (!admin) {
+  const cancel = add($('signup'),'button','Отменить изменения')
+  cancel.id = 'cancel'
+  cancel.type = 'button'
+  cancel.hidden = true
+  cancel.onclick = () => {
+    editing=null
+    $('signup').reset()
+    $('signup').querySelector('h2').textContent='Встать в очередь'
+    $('join').textContent='Встать в очередь'
+    cancel.hidden=true
+    render()
+  }
+  $('signup').onsubmit = async event => {
+    event.preventDefault()
+    const form = event.target
+    const fields = [form.student, form.works].map(input => input.value.trim().replace(/\s+/g,' '))
+    if (fields.includes('')) return alert('Заполните все поля')
+    if (!await request(editing?'edit '+editing:'join',fields)) return
+    cancel.onclick()
+    historyOpen=false
+    render()
+  }
 }
-$('signup').onsubmit = async event => {
-  event.preventDefault()
-  const form = event.target
-  const fields = [form.student, form.works].map(input => input.value.trim().replace(/\s+/g,' '))
-  if (fields.includes('')) return alert('Заполните все поля')
-  if (!await request(editing?'edit '+editing:'join',fields)) return
-  cancel.onclick()
-  historyOpen=false
-  render()
-}
-
 
 request('read')
 setInterval(() => {

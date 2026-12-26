@@ -1,0 +1,60 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fb;color:#202239;font:16px/1.45 "Segoe UI",Arial,sans-serif}
+header{background:white;border-bottom:1px solid #e6e7ef}
+nav,main{width:min(1100px,92%);margin:auto}
+nav,nav strong,.tabs,.buttons,article{display:flex;align-items:center;gap:12px}
+nav{height:76px;justify-content:space-between}
+nav strong{font-size:19px;letter-spacing:-.6px}
+i{background:#6046ea;color:white;font: bold 32px/38px Arial;width:38px;text-align:center;border-radius:12px}
+button,input,textarea{font:inherit;border:1px solid #dddfea;background:white;color:inherit;padding:11px 15px;border-radius:11px}
+button{cursor:pointer;font-size:14px;font-weight:600}
+button:hover{background:#efedff;border-color:#9388ef}
+button:disabled{opacity:.5;cursor:default}
+.hero{margin:32px 0;position:relative;overflow:hidden;padding:36px 40px;background:linear-gradient(112deg,#5036cf,#7658fa);border-radius:24px;color:white}
+#status{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600}
+#status:before{content:'';background:#ffcb77;width:9px;height:9px;border-radius:50%}
+#status.open:before{background:#72f6bc;box-shadow:0 0 0 5px #ffffff18}
+h1{font-size:clamp(30px,4vw,50px);letter-spacing:-.045em;margin:10px 0 24px}
+.hero p{margin:0;color:#e3defe}
+#current{font-size:21px;overflow-wrap:anywhere;display:block;width:65%}
+aside{position:absolute;right:9%;top:19%;transform:rotate(12deg)}
+.ticket{background:#e2ff99;color:#272642;padding:20px;text-align:center;font-size:11px;letter-spacing:1px;font-weight:bold;border-radius:16px;box-shadow:12px 12px #36219355}
+.ticket strong{display:block;font-size:42px;letter-spacing:-2px;border-bottom:2px dashed #27264266;margin-bottom:14px}
+.ticket div{height:28px;background:repeating-linear-gradient(90deg,#272642 0 2px,transparent 2px 6px,#272642 6px 10px,transparent 10px 12px)}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:30px;align-items:start;padding-bottom:48px}
+.card,article,.empty{background:white;border:1px solid #e4e5ef;border-radius:20px;padding:26px}
+.card{box-shadow:0 8px 28px #20223908}
+h2{font-size:23px;margin:0 0 20px;letter-spacing:-.7px}
+label{display:block;font-size:14px;font-weight:600;margin:16px 0}
+input,textarea{display:block;width:100%;margin-top:7px;resize:vertical;font-weight:400;font-size:16px}
+:focus-visible{outline:3px solid #ae9fff}
+.primary{background:#6046ea;color:white;border-color:transparent}
+.primary:hover{background:#472bc8}
+#join{width:100%;font-size:16px;padding:14px}
+p,small{font-size:14px;color:#686b82;overflow-wrap:anywhere}
+.card p{font-size:13px;margin-bottom:0}
+.tabs{margin-bottom:20px;border-bottom:1px solid #dfe1ea}
+.tabs button{background:none;border:none;color:#696d83;border-radius:0;font-size:16px;padding:14px 8px}
+.tabs .selected{color:#573ee3;box-shadow:inset 0 -3px #6046ea}
+.empty{text-align:center;padding:56px 10px;margin-bottom:15px}
+.empty p{margin-bottom:0}
+article{align-items:flex-start;margin-bottom:12px;gap:18px;overflow-wrap:anywhere}
+article>div{min-width:0}
+.num{background:#f0edff;color:#583ddd;padding:8px 11px;border-radius:12px;font-weight:bold}
+small{display:block;margin-top:4px}
+.buttons{flex-wrap:wrap;gap:6px}
+.buttons button{padding:7px 10px;font-size:13px}
+.danger{color:#b63649}
+#controls,#cancel{margin-top:16px}
+#notice:not(:empty){padding:16px;background:#e7e3ff;border-radius:14px;margin-bottom:20px}
+@media(max-width:800px){
+.grid{grid-template-columns:1fr;gap:22px}
+aside{display:none}
+#current{width:100%}
+.hero,.card,article{padding:20px}
+.hero{margin:18px 0}
+nav strong{font-size:15px;gap:6px}
+nav button{padding:8px}
+nav{height:64px}
+.tabs button{font-size:14px}
+}

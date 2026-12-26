@@ -32,13 +32,13 @@ export function processRequest(state, issue, owner) {
     return 'Запись удалена'
   }
   if (item.active) {
-    if (admin && action === 'finish') {
+    if (action === 'finish') {
       done.unshift(line.shift())
       done.splice(100)
       state.total = (state.total || 0) + 1
       return 'Сдача завершена'
     }
-    if (admin && action === 'return') {
+    if (action === 'return') {
       delete item.active
       return 'Вызов отменён'
     }
@@ -49,11 +49,11 @@ export function processRequest(state, issue, owner) {
     line.splice(index+1, 0, item)
     return 'Следующий участник прошёл вперёд'
   }
-  if (admin && action === 'call' && index === 0) {
+  if (action === 'call' && index === 0) {
     item.active = true
     return 'Участник вызван'
   }
-  if (admin && action === 'last') {
+  if (action === 'last') {
     line.push(...line.splice(index, 1))
     return 'Участник перенесён в конец'
   }

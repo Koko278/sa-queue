@@ -1,0 +1,21 @@
+name: Queue
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+permissions:
+  issues: write
+  contents: read
+concurrency:
+  group: queue
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node queue.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,10 +1,59 @@
 const $ = id => document.getElementById(id)
-const base = 'https://github.com/Koko278/sa-queue/issues/'
-let state, historyOpen = false, admin = false, editing = null
-function request(command, body = 'Подтвердите действие кнопкой Create. Вернитесь на сайт после отправки.') {
-  const params = new URLSearchParams({title:'SA '+command, body})
-  window.open(base+'new?'+params, '_blank', 'noopener')
-  $('notice').textContent = 'Подтвердите заявку на GitHub. Обработка обычно занимает несколько десятков секунд. Результат появится в заголовке заявки.'
+const endpoint = 'https://sa-queue-koko278.sa-queue-koko278.workers.dev'
+const key = localStorage.getItem('sa-owner') || crypto.randomUUID()
+localStorage.setItem('sa-owner',key)
+let state = null, historyOpen = false, admin = false, editing = null
+let login = '', password = '', busy = false
+async function request(command,fields=[]) {
+  if (busy) {
+    if (command !== 'read') $('notice').textContent='Идёт обновление. Повторите через секунду.'
+    return false
+  }
+  busy=true
+  if (command !== 'read') $('notice').textContent='Сохраняем…'
+  try {
+    const response = await fetch(endpoint,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({key,command,fields,password,login}),
+      signal:AbortSignal.timeout(12000)
+    })
+    const result = await response.json()
+    if (!response.ok) {
+      if (response.status === 403) password=''
+      $('notice').textContent=result.error
+      return false
+    }
+    if (result.admin && !password) return false
+    if (!state || result.version !== state.version || state.admin !== result.admin) {
+      state=result
+      render()
+    }
+    if (result.message) $('notice').textContent=result.message
+    $('sync').textContent='Обновлено в '+new Date().toLocaleTimeString('ru')+' · Обновляется каждые 8 секунд'
+    return true
+  } catch {
+    $('sync').textContent='Нет связи. Повторим через 8 секунд.'
+    if (!state) $('status').textContent='Нет связи'
+    if (command !== 'read') $('notice').textContent='Проверьте очередь после восстановления связи.'
+    return false
+  } finally {
+    busy=false
+  }
+}
+$('auth').onsubmit = async event => {
+  event.preventDefault()
+  login=$('login').value.trim()
+  password=$('code').value.trim()
+  $('code').value=''
+  if (await request('read')) $('notice').textContent=state.admin?'Доступ администратора открыт':'Введите логин и пароль'
+}
+$('logout').onclick = () => {
+  login=password=''
+  state.admin=false
+  admin=false
+  $('notice').textContent='Вы вышли из админки'
+  render()
 }
 function add(parent, tag, content, style='') {
   const el = document.createElement(tag)
@@ -23,7 +72,7 @@ function render() {
   const first = line[0]
   $('status').textContent = paused ? 'Запись на паузе' : 'Запись открыта'
   $('status').className = paused ? 'paused' : 'open'
-  $('current').textContent = first?.active ? first.name+' · '+first.group : first ? 'Можно начинать сдачу' : 'Пока никого'
+  $('current').textContent = first?.active ? first.name : first ? 'Можно начинать сдачу' : 'Пока никого'
   $('ticket').textContent = first ? '№ '+first.id : '№ —'
   $('waiting').textContent = 'В очереди  '+line.length
   $('finished').textContent = 'Завершили  '+(total || 0)
@@ -31,10 +80,14 @@ function render() {
   $('finished').classList.toggle('selected',historyOpen)
   $('admin').hidden = !admin
   $('signup').hidden = admin
-  $('mode').textContent = admin ? '← К записи' : '⚙ Админка'
-  $('join').disabled = paused && !editing
+  $('mode').textContent = admin ? '← К записи' : 'Админка'
+  const mine = line.find(row => row.mine)
+  $('join').disabled = !editing && (paused || Boolean(mine))
+  if (!editing) $('join').textContent = mine ? 'Вы в очереди · № '+mine.id : paused ? 'Запись на паузе' : 'Встать в очередь'
   $('controls').replaceChildren()
-  action($('controls'),paused?'Открыть запись':'Приостановить запись',paused?'resume':'pause')
+  $('auth').hidden = state.admin
+  $('logout').hidden = !state.admin
+  if (state.admin) action($('controls'),paused?'Открыть запись':'Приостановить запись',paused?'resume':'pause')
   const list = $('list')
   list.replaceChildren()
   const rows = historyOpen ? done : line
@@ -47,10 +100,10 @@ function render() {
     const card = add(list,'article','')
     add(card,'span',historyOpen?'✓':String(i+1).padStart(2,'0'),'num')
     const info = add(card,'div','')
-    add(info,'strong',row.name+' · '+row.group)
-    add(info,'small','@'+row.login+'  /  № '+row.id)
+    add(info,'strong',row.name)
+    add(info,'small',(row.mine?'Ваша запись · ':'')+'№ '+row.id)
     add(info,'p',row.works)
-    if (historyOpen) return
+    if (historyOpen || !(row.mine || (admin && state.admin))) return
     const buttons = add(info,'div','','buttons')
     if (row.active) {
       action(buttons,'Завершить сдачу','finish '+row.id,'primary')
@@ -67,7 +120,6 @@ function render() {
         editing = row.id
         const form = $('signup')
         form.student.value = row.name
-        form.group.value = row.group
         form.works.value = row.works
         form.querySelector('h2').textContent = 'Изменить запись № '+editing
         $('join').textContent = 'Сохранить изменения'
@@ -78,7 +130,7 @@ function render() {
     }
     action(buttons,admin?'Удалить':'Выйти','leave '+row.id,'danger')
   })
-  if (rows.length && !historyOpen && !admin) add(list,'p','Управляйте своей записью через GitHub. Изменения подтверждает владелец записи.')
+
   if (historyOpen && total > done.length) add(list,'p','Показаны последние 100 сдач.')
 }
 $('waiting').onclick = () => { historyOpen=false; render() }
@@ -92,35 +144,26 @@ cancel.onclick = () => {
   editing=null
   $('signup').reset()
   $('signup').querySelector('h2').textContent='Встать в очередь'
-  $('join').textContent='Встать в очередь →'
+  $('join').textContent='Встать в очередь'
   cancel.hidden=true
   render()
 }
-$('signup').onsubmit = event => {
+$('signup').onsubmit = async event => {
   event.preventDefault()
   const form = event.target
-  const fields = [form.student, form.group, form.works].map(input => input.value.trim().replace(/\s+/g,' '))
+  const fields = [form.student, form.works].map(input => input.value.trim().replace(/\s+/g,' '))
   if (fields.includes('')) return alert('Заполните все поля')
-  request(editing?'edit '+editing:'join',fields.join('\n'))
+  if (!await request(editing?'edit '+editing:'join',fields)) return
   cancel.onclick()
   historyOpen=false
   render()
 }
-async function refresh() {
-  try {
-    const res = await fetch('https://api.github.com/repos/Koko278/sa-queue/issues/1',{cache:'no-cache',signal:AbortSignal.timeout(10000)})
-    if (!res.ok) throw Error()
-    const {body} = await res.json()
-    const updated = JSON.parse(body.split('<!--queue-->')[1].split('<!--end-->')[0])
-    if (updated.cursor !== state?.cursor || !state) {
-      state = updated
-      render()
-    }
-    $('sync').textContent='Обновлено в '+new Date().toLocaleTimeString('ru')+' · Автообновление раз в 65 секунд'
-  } catch {
-    $('sync').textContent='Не удалось обновить очередь. Повторим автоматически через минуту.'
-    if (!state) $('status').textContent='Нет связи с GitHub'
-  }
-}
-refresh()
-setInterval(refresh,65000)
+
+
+request('read')
+setInterval(() => {
+  if (!document.hidden) request('read')
+},8000)
+document.addEventListener('visibilitychange',() => {
+  if (!document.hidden) request('read')
+})

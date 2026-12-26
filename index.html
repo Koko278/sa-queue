@@ -3,8 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Системный анализ · Очередь</title>
-<link rel="stylesheet" href="style.css">
-<header><nav><strong><i>≋</i> Системный анализ</strong><button id="mode">⚙ Админка</button></nav></header>
+<link rel="stylesheet" href="style.css?v=cloud1">
+<header><nav><strong><i>≋</i> Системный анализ</strong><button id="mode">Админка</button></nav></header>
 <main>
 <section class="hero">
 <div id="status">Подключение…</div>
@@ -23,19 +23,24 @@
 <section class="card">
 <div id="admin" hidden>
 <h2>Управление очередью</h2>
-<p>Команды подтверждает владелец Koko278 через GitHub. Доступ проверяется при обработке каждой команды.</p>
-<div id="controls"></div>
+<p>Войдите, чтобы управлять записями участников.</p>
+<form id="auth">
+<label>Логин<input id="login" required autocomplete="username"></label>
+<label>Пароль<input type="password" id="code" required autocomplete="current-password"></label>
+<button class="primary">Войти</button>
+</form>
+<button id="logout" hidden>Выйти из админки</button><div id="controls"></div>
 </div>
 <form id="signup">
 <h2>Встать в очередь</h2>
 <label>Имя или псевдоним<input name="student" required maxlength="50" placeholder="Например, Саша К."></label>
-<label>Группа<input name="group" required maxlength="24" placeholder="Например, ИС-21"></label>
 <label>Какие работы сдаёте?<textarea name="works" required maxlength="200" rows="3" placeholder="Лабораторные № 2, 3 и доработка № 1"></textarea></label>
-<button class="primary" id="join">Встать в очередь →</button>
-<p>На GitHub нажмите <b>Create</b> для подтверждения. Данные и логин будут публичными и сохранятся в истории. Одна активная запись на аккаунт.</p>
+<button class="primary" id="join">Встать в очередь</button>
+<p>Имя и работы видны всем. Управлять записью можно из этого браузера.</p>
 </form>
 </section>
 </div>
 </main>
-<script src="app.js"></script>
+<script src="app.js?v=cloud1"></script>
 </html>
+

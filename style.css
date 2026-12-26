@@ -58,3 +58,9 @@ nav button{padding:8px}
 nav{height:64px}
 .tabs button{font-size:14px}
 }
+
+[hidden]{display:none!important}
+#auth button{width:100%;margin-top:14px}
+#logout{margin:12px 0}
+#notice:not(:empty){overflow-wrap:anywhere}
+button:disabled{cursor:default;opacity:.65}

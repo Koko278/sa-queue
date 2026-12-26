@@ -1,0 +1,11 @@
+name = "sa-queue-koko278"
+main = "index.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = true
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sa-queue-koko278"
+database_id = "020dec4e-8546-494a-9e25-4f04388b35e1"
+
